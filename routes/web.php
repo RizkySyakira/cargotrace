@@ -5,6 +5,7 @@ use App\Http\Controllers\PublicTrackingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\CarrierController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,6 +32,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // =========================================================================
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/export', [DashboardController::class, 'exportCsv'])->name('dashboard.export');
 
     // CRUD Pengiriman Kargo (Slide 05 & 16: Admin / Operator)
     Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');
@@ -38,4 +40,8 @@ Route::middleware('auth')->group(function () {
 
     // State Machine Status Transition (Slide 06)
     Route::post('/shipments/{tracking_number}/status', [ShipmentController::class, 'transitionStatus'])->name('shipments.status');
+
+    // CRUD Kelola Maskapai / Carrier (Slide 05: Admin & Operator)
+    Route::resource('carriers', CarrierController::class);
+    Route::patch('/carriers/{carrier}/toggle', [CarrierController::class, 'toggleStatus'])->name('carriers.toggle');
 });

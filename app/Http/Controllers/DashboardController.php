@@ -88,4 +88,84 @@ class DashboardController extends Controller
 
         return view('dashboard.index', compact('shipments', 'stats', 'carriers', 'user', 'avgDelayRate', 'carrierStats', 'mapShipments'));
     }
+
+    /**
+     * Export Data Pengiriman ke Format CSV (Slide 10 & 18)
+     */
+    public function exportCsv(Request $request)
+    {
+        $user = auth()->user();
+
+        $query = Shipment::with(['customer', 'carrier', 'origin', 'destination']);
+
+        // Data Scoping: Customer hanya boleh export kargo miliknya (Slide 05 & 13)
+        if ($user->isCustomer()) {
+            $query->where('customer_id', $user->id);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('current_status', $request->status);
+        }
+
+        if ($request->filled('delay_status')) {
+            $query->where('delay_status', $request->delay_status);
+        }
+
+        if ($request->filled('search')) {
+            $search = strtoupper(trim($request->search));
+            $query->where('tracking_number', 'LIKE', "%{$search}%");
+        }
+
+        $shipments = $query->orderBy('id', 'desc')->get();
+
+        $filename = 'CargoTrace_Export_' . date('Ymd_His') . '.csv';
+
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Pragma'              => 'no-cache',
+            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires'             => '0',
+        ];
+
+        $callback = function () use ($shipments) {
+            $file = fopen('php://output', 'w');
+            // Menambahkan BOM UTF-8 agar karakter terbaca rapi di Microsoft Excel
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            fputcsv($file, [
+                'No Resi',
+                'Customer / Perusahaan',
+                'Carrier Pelayaran',
+                'Pelabuhan Asal',
+                'Pelabuhan Tujuan',
+                'Tipe Kontainer',
+                'Status Kargo',
+                'Status SLA',
+                'Keterlambatan (Jam)',
+                'Estimasi Tiba (ETA)',
+                'Tanggal Dibuat',
+            ]);
+
+            foreach ($shipments as $s) {
+                fputcsv($file, [
+                    $s->tracking_number,
+                    $s->customer?->company_name ?? $s->customer?->name ?? 'N/A',
+                    $s->carrier?->name ?? 'N/A',
+                    $s->origin?->name ?? 'N/A',
+                    $s->destination?->name ?? 'N/A',
+                    $s->container_type ?? '40ft Standard',
+                    $s->current_status,
+                    $s->delay_status,
+                    $s->delay_hours ?? 0,
+                    $s->estimated_arrival ? $s->estimated_arrival->format('Y-m-d H:i') : 'N/A',
+                    $s->created_at->format('Y-m-d H:i'),
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

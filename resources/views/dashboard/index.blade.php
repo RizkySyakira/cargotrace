@@ -53,7 +53,7 @@
                     @endif
                 </a>
 
-                <a href="#carriers" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+                <a href="{{ route('carriers.index') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
@@ -116,7 +116,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
-                        <span>+ Tambah Kargo</span>
+                        <span>Tambah Kargo</span>
                     </a>
                 @endif
             </div>
@@ -273,24 +273,36 @@
                     <p class="text-xs text-slate-400">Live operational overview of all maritime consignments</p>
                 </div>
 
-                <!-- Filter Controls Mini -->
-                <form action="{{ route('dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2 text-xs">
-                    <select name="status" onchange="this.form.submit()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium">
-                        <option value="">Semua Status</option>
-                        <option value="IN_TRANSIT" {{ request('status') === 'IN_TRANSIT' ? 'selected' : '' }}>In Transit</option>
-                        <option value="DELIVERED" {{ request('status') === 'DELIVERED' ? 'selected' : '' }}>Delivered</option>
-                    </select>
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Filter Controls Mini -->
+                    <form action="{{ route('dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2 text-xs">
+                        <select name="status" onchange="this.form.submit()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium">
+                            <option value="">Semua Status</option>
+                            <option value="IN_TRANSIT" {{ request('status') === 'IN_TRANSIT' ? 'selected' : '' }}>In Transit</option>
+                            <option value="DELIVERED" {{ request('status') === 'DELIVERED' ? 'selected' : '' }}>Delivered</option>
+                        </select>
 
-                    <select name="delay_status" onchange="this.form.submit()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium">
-                        <option value="">Semua SLA</option>
-                        <option value="ON_TIME" {{ request('delay_status') === 'ON_TIME' ? 'selected' : '' }}>On Time</option>
-                        <option value="DELAYED" {{ request('delay_status') === 'DELAYED' ? 'selected' : '' }}>Delayed</option>
-                    </select>
+                        <select name="delay_status" onchange="this.form.submit()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium">
+                            <option value="">Semua SLA</option>
+                            <option value="ON_TIME" {{ request('delay_status') === 'ON_TIME' ? 'selected' : '' }}>On Time</option>
+                            <option value="DELAYED" {{ request('delay_status') === 'DELAYED' ? 'selected' : '' }}>Delayed</option>
+                        </select>
 
-                    @if(request()->hasAny(['status', 'delay_status', 'search']))
-                        <a href="{{ route('dashboard') }}" class="px-2 py-1.5 text-slate-400 hover:text-rose-600 font-semibold">Reset</a>
-                    @endif
-                </form>
+                        @if(request()->hasAny(['status', 'delay_status', 'search']))
+                            <a href="{{ route('dashboard') }}" class="px-2 py-1.5 text-slate-400 hover:text-rose-600 font-semibold">Reset</a>
+                        @endif
+                    </form>
+
+                    <!-- Tombol Export CSV (Persis Tulisan 'Export' di Foto TV Dosen) -->
+                    <a href="{{ route('dashboard.export', request()->only(['status', 'delay_status', 'search'])) }}" 
+                       class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition shadow-sm"
+                       title="Unduh data pengiriman ke file CSV/Excel">
+                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Export CSV</span>
+                    </a>
+                </div>
             </div>
 
             <!-- TABEL DATA PENGIRIMAN -->
