@@ -47,6 +47,20 @@ class ExceptionService
             'new_values'     => ['type' => $exception->exception_type, 'severity' => $exception->severity],
         ]);
 
+        // Catat kejadian kendala ke TrackingEvent agar muncul di Riwayat Perjalanan (Shopee-style timeline)
+        $latestEvent = $shipment->trackingEvents()->latest('event_time')->first();
+        \App\Models\TrackingEvent::create([
+            'shipment_id'   => $shipment->id,
+            'location_id'   => $latestEvent?->location_id ?? $shipment->origin_location_id,
+            'location_name' => $latestEvent?->location_name ?? ($shipment->origin ? $shipment->origin->name : 'Dalam Perjalanan'),
+            'event_type'    => 'EXCEPTION',
+            'event_time'    => $exception->detected_at ?? Carbon::now(),
+            'latitude'      => $latestEvent?->latitude ?? ($shipment->origin ? $shipment->origin->latitude : -6.10),
+            'longitude'     => $latestEvent?->longitude ?? ($shipment->origin ? $shipment->origin->longitude : 106.88),
+            'description'   => "⚠️ KENDALA OPERASIONAL (" . str_replace('_', ' ', $exception->exception_type) . "): " . $exception->description . (!empty($data['additional_delay_hours']) ? " (Estimasi Tiba Mundur +{$data['additional_delay_hours']} Jam)" : ""),
+            'created_by'    => $userId,
+        ]);
+
         return $exception;
     }
 
@@ -70,6 +84,23 @@ class ExceptionService
             'old_values'     => ['status' => 'OPEN/INVESTIGATING'],
             'new_values'     => ['status' => 'RESOLVED'],
         ]);
+
+        // Catat penyelesaian kendala ke timeline
+        $shipment = $exception->shipment;
+        if ($shipment) {
+            $latestEvent = $shipment->trackingEvents()->latest('event_time')->first();
+            \App\Models\TrackingEvent::create([
+                'shipment_id'   => $shipment->id,
+                'location_id'   => $latestEvent?->location_id ?? $shipment->origin_location_id,
+                'location_name' => $latestEvent?->location_name ?? ($shipment->origin ? $shipment->origin->name : 'Pelabuhan Asal'),
+                'event_type'    => 'STATUS_UPDATE',
+                'event_time'    => Carbon::now(),
+                'latitude'      => $latestEvent?->latitude ?? ($shipment->origin ? $shipment->origin->latitude : -6.10),
+                'longitude'     => $latestEvent?->longitude ?? ($shipment->origin ? $shipment->origin->longitude : 106.88),
+                'description'   => "✅ KENDALA TERATASI: Gangguan " . str_replace('_', ' ', $exception->exception_type) . " telah diselesaikan. {$notes}",
+                'created_by'    => $userId,
+            ]);
+        }
 
         return $exception->fresh();
     }

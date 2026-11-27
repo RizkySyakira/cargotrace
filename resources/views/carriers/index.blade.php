@@ -6,80 +6,9 @@
 <div class="flex min-h-[calc(100vh-4rem)] bg-slate-100">
 
     <!-- ========================================================================= -->
-    <!-- 1. DARK LEFT SIDEBAR (KONSISTEN PERSIS SEPERTI DASHBOARD) -->
+    <!-- 1. SIDEBAR NAVIGASI KIRI MODERN & KONSISTEN (SLIDE 05 & 10) -->
     <!-- ========================================================================= -->
-    <aside class="w-64 bg-slate-900 text-slate-300 flex-shrink-0 hidden md:flex flex-col justify-between border-r border-slate-800 select-none">
-        <div>
-            <!-- Header Brand Sidebar -->
-            <div class="h-16 flex items-center px-6 border-b border-slate-800 space-x-3">
-                <div class="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center text-slate-950 font-black text-sm shadow-md shadow-sky-500/30">
-                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
-                    </svg>
-                </div>
-                <span class="font-extrabold text-lg text-white tracking-tight">CargoTrace</span>
-            </div>
-
-            <!-- Navigasi Menu Sidebar -->
-            <nav class="p-4 space-y-1.5 text-xs font-semibold">
-                <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <a href="{{ route('dashboard') }}#recent-shipments" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>
-                    <span>Shipments</span>
-                </a>
-
-                <a href="{{ url('/') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    </svg>
-                    <span>Live Tracking</span>
-                </a>
-
-                <a href="{{ route('dashboard', ['delay_status' => 'DELAYED']) }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
-                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <span>Exceptions</span>
-                </a>
-
-                <!-- MENU CARRIERS (AKTIF) -->
-                <a href="{{ route('carriers.index') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl bg-slate-800 text-sky-400 font-bold border border-slate-700/60 shadow-sm transition">
-                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                    <span>Carriers</span>
-                </a>
-
-                <a href="{{ url('/api/v1/public/track/CRG-2026-0001') }}" target="_blank" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-sky-300 hover:bg-slate-800/60 transition">
-                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span>REST API Docs</span>
-                </a>
-            </nav>
-        </div>
-
-        <!-- Footer Sidebar -->
-        <div class="p-4 border-t border-slate-800">
-            <div class="flex items-center space-x-3 p-2 bg-slate-800/70 rounded-xl border border-slate-700/50">
-                <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs uppercase">
-                    {{ substr($user->name, 0, 2) }}
-                </div>
-                <div class="overflow-hidden">
-                    <p class="text-xs font-bold text-white truncate">{{ $user->name }}</p>
-                    <p class="text-[10px] text-sky-400 uppercase font-mono tracking-wider">{{ $user->role }}</p>
-                </div>
-            </div>
-        </div>
-    </aside>
+    @include('layouts.sidebar', ['active' => 'carriers'])
 
     <!-- ========================================================================= -->
     <!-- 2. MAIN CONTENT AREA -->
@@ -130,10 +59,10 @@
 
         <!-- 3 KARTU RINGKASAN ARMADA -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border-t-4 border-t-sky-600 flex items-center justify-between">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Maskapai</p>
-                    <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $stats['total'] }}</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono">Total Maskapai</p>
+                    <p class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">{{ $stats['total'] }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,10 +71,10 @@
                 </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border-t-4 border-t-emerald-500 flex items-center justify-between">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Armada Aktif</p>
-                    <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ $stats['active'] }}</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 font-mono">Armada Aktif</p>
+                    <p class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">{{ $stats['active'] }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,12 +83,12 @@
                 </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border-t-4 border-t-rose-500 flex items-center justify-between">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nonaktif / Ditangguhkan</p>
-                    <p class="text-2xl font-extrabold text-slate-500 mt-1">{{ $stats['inactive'] }}</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600 font-mono">Nonaktif / Ditangguhkan</p>
+                    <p class="text-2xl sm:text-3xl font-black text-slate-500 mt-1">{{ $stats['inactive'] }}</p>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center font-bold">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
                     </svg>

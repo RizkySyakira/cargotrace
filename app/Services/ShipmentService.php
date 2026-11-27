@@ -9,6 +9,12 @@ use Carbon\Carbon;
 
 class ShipmentService
 {
+    protected ?TrackingService $trackingService;
+
+    public function __construct(?TrackingService $trackingService = null)
+    {
+        $this->trackingService = $trackingService ?? app(TrackingService::class);
+    }
     /**
      * Otomatis generate nomor resi unik standar internasional (Slide 06)
      * Format: CRG-YYYYMM-XXXX (Contoh: CRG-202611-0005)
@@ -66,7 +72,21 @@ class ShipmentService
                 'new_values'     => ['tracking_number' => $shipment->tracking_number, 'status' => $shipment->current_status],
             ]);
 
-            return $shipment->fresh(['items', 'origin', 'destination', 'carrier']);
+            // Otomatis catat pos awal pendaftaran kargo (Slide 07)
+            $shipment->loadMissing(['origin', 'destination', 'carrier']);
+            if ($this->trackingService && $shipment->origin) {
+                $this->trackingService->recordCheckpoint($shipment, [
+                    'location_id'   => $shipment->origin_location_id,
+                    'location_name' => $shipment->origin->name,
+                    'event_type'    => 'ORDER_CREATED',
+                    'description'   => "Pesanan pengiriman dibuat. Nomor resi {$shipment->tracking_number} resmi diterbitkan.",
+                    'latitude'      => $shipment->origin->latitude,
+                    'longitude'     => $shipment->origin->longitude,
+                    'event_time'    => Carbon::now(),
+                ], $userId);
+            }
+
+            return $shipment->fresh(['items', 'origin', 'destination', 'carrier', 'trackingEvents']);
         });
     }
 
@@ -119,6 +139,54 @@ class ShipmentService
             'new_values'     => ['status' => $newStatus],
         ]);
 
-        return $shipment->fresh();
+        // Otomatis catat riwayat perjalanan kargo sesuai status baru (Slide 07)
+        $shipment->loadMissing(['origin', 'destination', 'carrier']);
+        if ($this->trackingService && $shipment->origin && $shipment->destination) {
+            $locationName = $shipment->origin->name;
+            $lat = $shipment->origin->latitude;
+            $lng = $shipment->origin->longitude;
+            $desc = "Status kargo diperbarui menjadi {$newStatus}.";
+            $locId = $shipment->origin_location_id;
+
+            switch ($newStatus) {
+                case Shipment::STATUS_BOOKED:
+                    $locationName = $shipment->origin->name;
+                    $desc = "Alokasi kapal armada " . ($shipment->carrier->name ?? 'Carrier') . " telah dikonfirmasi. Kontainer siap diangkut.";
+                    break;
+                case Shipment::STATUS_PICKED_UP:
+                    $locationName = $shipment->origin->name;
+                    $desc = "Peti kemas telah dimuat di terminal dermaga " . $shipment->origin->name . " dan siap diberangkatkan.";
+                    break;
+                case Shipment::STATUS_IN_TRANSIT:
+                    $locationName = "Perairan Laut Transit (Menuju " . $shipment->destination->name . ")";
+                    $lat = ($shipment->origin->latitude + $shipment->destination->latitude) / 2;
+                    $lng = ($shipment->origin->longitude + $shipment->destination->longitude) / 2;
+                    $locId = null;
+                    $desc = "Kapal telah angkat jangkar dan berlayar di jalur laut menuju pelabuhan " . $shipment->destination->name . ".";
+                    break;
+                case Shipment::STATUS_DELIVERED:
+                    $locationName = $shipment->destination->name;
+                    $lat = $shipment->destination->latitude;
+                    $lng = $shipment->destination->longitude;
+                    $locId = $shipment->destination_location_id;
+                    $desc = "Kapal telah bersandar di " . $shipment->destination->name . ". Seluruh peti kemas kargo berhasil dibongkar muat dan diserahterimakan.";
+                    break;
+                case Shipment::STATUS_CANCELLED:
+                    $desc = "Pengiriman kargo dibatalkan. Alasan: " . ($notes ?? 'Operasional logistik.');
+                    break;
+            }
+
+            $this->trackingService->recordCheckpoint($shipment, [
+                'location_id'   => $locId,
+                'location_name' => $locationName,
+                'event_type'    => $newStatus,
+                'description'   => $desc,
+                'latitude'      => $lat,
+                'longitude'     => $lng,
+                'event_time'    => Carbon::now(),
+            ], $userId);
+        }
+
+        return $shipment->fresh(['trackingEvents']);
     }
 }

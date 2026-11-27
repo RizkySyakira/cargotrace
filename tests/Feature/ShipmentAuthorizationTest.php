@@ -162,4 +162,27 @@ class ShipmentAuthorizationTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.shipment.tracking_number', 'CRG-TEST-0001');
     }
+
+    /**
+     * TEST 6 (Slide 09): Publik dapat mengambil data cuaca satelit real-time via Fetch API
+     */
+    public function test_public_can_fetch_live_weather_via_ajax(): void
+    {
+        $response = $this->getJson("/track/{$this->shipmentCust1->tracking_number}/weather");
+
+        $response->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data' => [
+                    'temperature_c',
+                    'condition',
+                    'wind_speed',
+                    'humidity',
+                    'icon',
+                    'location_name',
+                ],
+            ]);
+    }
 }

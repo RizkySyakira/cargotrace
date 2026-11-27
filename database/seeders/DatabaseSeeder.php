@@ -20,6 +20,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Cegah duplikasi jika seeder sudah pernah dijalankan sebelumnya
+        if (User::where('email', 'admin@cargotrace.com')->exists()) {
+            return;
+        }
+
         // =========================================================================
         // 1. PENGGUNA SISTEM (USERS DENGAN 3 ROLE: ADMIN, OPERATOR, CUSTOMER)
         // =========================================================================

@@ -135,4 +135,48 @@ class ShipmentController extends Controller
             return back()->with('error', $e->getMessage());
         }
     }
+
+    /**
+     * Laporkan Gangguan Operasional & Picu Delay Otomatis (Slide 08)
+     */
+    public function reportException(Request $request, string $tracking_number)
+    {
+        $user = Auth::user();
+
+        if ($user->isCustomer()) {
+            abort(403, 'Hanya Operator atau Admin yang berhak melaporkan kendala kargo.');
+        }
+
+        $shipment = Shipment::where('tracking_number', $tracking_number)->firstOrFail();
+
+        $validated = $request->validate([
+            'exception_type'         => 'required|string',
+            'severity'               => 'required|in:LOW,MEDIUM,HIGH',
+            'additional_delay_hours' => 'required|integer|min:1',
+            'description'            => 'required|string',
+        ]);
+
+        app(\App\Services\ExceptionService::class)->reportException($shipment, $validated, $user->id);
+
+        return back()->with('success', "Kendala kargo berhasil dicatat! Status kargo otomatis berubah menjadi DELAYED (+{$validated['additional_delay_hours']} jam).");
+    }
+
+    /**
+     * Tandai kendala operasional telah teratasi (Slide 08)
+     */
+    public function resolveException(Request $request, int $exception_id)
+    {
+        $user = Auth::user();
+
+        if ($user->isCustomer()) {
+            abort(403, 'Hanya Operator atau Admin yang berhak menyelesaikan kendala.');
+        }
+
+        $exception = \App\Models\ShipmentException::findOrFail($exception_id);
+        $notes = $request->input('resolution_notes', 'Masalah lapangan telah ditangani dan kargo melanjutkan perjalanan.');
+
+        app(\App\Services\ExceptionService::class)->resolveException($exception, $notes, $user->id);
+
+        return back()->with('success', "Kendala {$exception->exception_type} berhasil diselesaikan (Status: RESOLVED)!");
+    }
 }

@@ -57,7 +57,7 @@ class PublicTrackingController extends Controller
     /**
      * Halaman Detail Pelacakan Kargo & Peta Leaflet.js
      */
-    public function show(string $tracking_number)
+    public function show(Request $request, string $tracking_number)
     {
         $trackingNumber = strtoupper(trim($tracking_number));
 
@@ -82,15 +82,70 @@ class PublicTrackingController extends Controller
         // Posisi checkpoint terakhir kargo
         $latestEvent = $shipment->trackingEvents->last();
 
-        // Ambil cuaca live terkini jika koordinat GPS tersedia
+        // Tentukan titik pemantauan koordinat GPS aktual kargo (Slide 09)
+        $weatherLat = null;
+        $weatherLng = null;
+        $weatherLocationName = 'Posisi Armada Kapal';
+
+        if ($shipment->current_status === Shipment::STATUS_DELIVERED && $shipment->destination) {
+            $weatherLat = (float) $shipment->destination->latitude;
+            $weatherLng = (float) $shipment->destination->longitude;
+            $weatherLocationName = $shipment->destination->name . ', ' . $shipment->destination->city;
+        } elseif ($shipment->current_status === Shipment::STATUS_IN_TRANSIT) {
+            if ($latestEvent && $latestEvent->latitude && $latestEvent->longitude) {
+                $weatherLat = (float) $latestEvent->latitude;
+                $weatherLng = (float) $latestEvent->longitude;
+                $weatherLocationName = $latestEvent->location_name ?? 'Jalur Laut Bebas';
+            } elseif ($shipment->origin && $shipment->destination) {
+                $weatherLat = ((float)$shipment->origin->latitude + (float)$shipment->destination->latitude) / 2;
+                $weatherLng = ((float)$shipment->origin->longitude + (float)$shipment->destination->longitude) / 2;
+                $weatherLocationName = 'Lintas Laut (' . $shipment->origin->city . ' → ' . $shipment->destination->city . ')';
+            }
+        } else {
+            if ($shipment->origin) {
+                $weatherLat = (float) $shipment->origin->latitude;
+                $weatherLng = (float) $shipment->origin->longitude;
+                $weatherLocationName = $shipment->origin->name . ', ' . $shipment->origin->city;
+            }
+        }
+
+        // Ambil cuaca live terkini dari Open-Meteo API
         $currentWeather = null;
-        if ($latestEvent && $latestEvent->latitude && $latestEvent->longitude) {
-            $currentWeather = $this->weatherService->getWeather(
-                (float) $latestEvent->latitude,
-                (float) $latestEvent->longitude
-            );
+        if ($weatherLat && $weatherLng) {
+            $forceRefresh = $request->boolean('refresh_weather');
+            $currentWeather = $this->weatherService->getWeather($weatherLat, $weatherLng, $forceRefresh);
+            $currentWeather['location_name'] = $weatherLocationName;
+            $currentWeather['latitude'] = $weatherLat;
+            $currentWeather['longitude'] = $weatherLng;
         }
 
         return view('public.track', compact('shipment', 'latestEvent', 'currentWeather'));
+    }
+
+    /**
+     * Endpoint JSON Fetch API untuk Refresh Cuaca Real-Time tanpa reload halaman (Slide 09 & 14)
+     */
+    public function liveWeather(Request $request, string $tracking_number)
+    {
+        $trackingNumber = strtoupper(trim($tracking_number));
+        $shipment = Shipment::where('tracking_number', $trackingNumber)
+            ->with(['origin', 'destination', 'trackingEvents'])
+            ->firstOrFail();
+
+        $latestEvent = $shipment->trackingEvents->last();
+        $weatherLat = $latestEvent?->latitude ?? $shipment->destination?->latitude ?? $shipment->origin?->latitude ?? -6.10;
+        $weatherLng = $latestEvent?->longitude ?? $shipment->destination?->longitude ?? $shipment->origin?->longitude ?? 106.88;
+        $weatherLocationName = $latestEvent?->location_name ?? $shipment->destination?->name ?? $shipment->origin?->name ?? 'Posisi Kapal';
+
+        $weather = $this->weatherService->getWeather((float)$weatherLat, (float)$weatherLng, true);
+        $weather['location_name'] = $weatherLocationName;
+        $weather['latitude'] = $weatherLat;
+        $weather['longitude'] = $weatherLng;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data telemetri cuaca satelit real-time berhasil diperbarui.',
+            'data'    => $weather,
+        ]);
     }
 }

@@ -48,59 +48,79 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
 
+    <!-- TOP ACCENT LINE (CARGOTRACE MARITIME TELEMETRY) -->
+    <div class="h-0.5 bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 w-full fixed top-0 z-50"></div>
+
     <!-- TOP NAVIGATION BAR -->
-    <header class="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-50 shadow-md">
+    <header class="bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 text-white sticky top-0 z-40 shadow-xl">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 
                 <!-- Logo & Brand -->
                 <div class="flex items-center space-x-3">
                     <a href="{{ url('/') }}" class="flex items-center space-x-3 group">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-sky-500/30 group-hover:scale-105 transition duration-200">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-sky-500/25 ring-1 ring-white/20 group-hover:scale-105 transition duration-200">
                             <!-- Icon Kapal Kargo -->
                             <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
                             </svg>
                         </div>
                         <div>
-                            <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-400 bg-clip-text text-transparent">
-                                CargoTrace
-                            </span>
-                            <span class="hidden sm:inline-block text-[10px] uppercase font-bold tracking-widest px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 ml-1.5 border border-sky-400/30">
-                                Global Logistics
-                            </span>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-400 bg-clip-text text-transparent">
+                                    CargoTrace
+                                </span>
+                                <span class="hidden sm:inline-block text-[9px] uppercase font-mono font-extrabold tracking-widest px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-400 border border-sky-400/30">
+                                    v2.0
+                                </span>
+                            </div>
+                            <p class="text-[9px] font-mono uppercase tracking-widest text-slate-400 font-semibold hidden sm:block">Global Maritime Visibility</p>
                         </div>
                     </a>
                 </div>
 
                 <!-- Navigation Links & User Authentication Status -->
                 <nav class="flex items-center space-x-2 sm:space-x-4">
-                    <a href="{{ url('/') }}" class="text-sm font-medium px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                        Lacak Kargo
+                    <a href="{{ url('/') }}" class="text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <span>Lacak Resi</span>
                     </a>
 
                     @auth
                         <!-- JIKA SUDAH LOGIN -->
-                        <a href="{{ route('dashboard') }}" class="text-sm font-semibold px-3 py-2 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 border border-sky-400/30 transition">
-                            Dashboard
+                        <a href="{{ route('dashboard') }}" class="text-xs sm:text-sm font-bold px-3 py-2 rounded-xl bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 border border-sky-400/30 transition flex items-center space-x-1.5 shadow-sm">
+                            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                            </svg>
+                            <span>Dashboard</span>
                         </a>
 
-                        <div class="hidden sm:flex items-center space-x-2 pl-2 border-l border-slate-700 text-xs">
-                            <span class="text-slate-300 font-medium">{{ Auth::user()->name }}</span>
-                            <span class="uppercase font-extrabold text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-sky-400 border border-slate-700">
-                                {{ Auth::user()->role }}
-                            </span>
+                        <div class="hidden sm:flex items-center space-x-2.5 pl-3 border-l border-slate-800 text-xs">
+                            <div class="relative">
+                                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center font-bold text-[11px] uppercase shadow-sm">
+                                    {{ substr(Auth::user()->name, 0, 2) }}
+                                </div>
+                                <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-slate-950"></span>
+                            </div>
+                            <div class="text-left">
+                                <span class="text-slate-200 font-bold block text-xs leading-none">{{ Auth::user()->name }}</span>
+                                <span class="uppercase font-mono font-bold text-[9px] text-sky-400 tracking-wider">
+                                    {{ Auth::user()->role }}
+                                </span>
+                            </div>
                         </div>
 
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
-                            <button type="submit" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition">
-                                Keluar
+                            <button type="submit" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition flex items-center space-x-1 cursor-pointer">
+                                <span>Keluar</span>
                             </button>
                         </form>
                     @else
                         <!-- JIKA BELUM LOGIN (GUEST) -->
-                        <a href="{{ route('login') }}" class="inline-flex items-center space-x-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 text-slate-950 shadow-md shadow-sky-500/20 transition">
+                        <a href="{{ route('login') }}" class="inline-flex items-center space-x-1.5 text-xs font-bold px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 text-slate-950 shadow-md shadow-sky-500/25 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
                             </svg>

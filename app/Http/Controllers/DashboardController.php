@@ -16,7 +16,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Shipment::with(['carrier', 'origin', 'destination', 'customer']);
+        $query = Shipment::with(['carrier', 'origin', 'destination', 'customer', 'items']);
 
         // OTORISASI SLIDE 13: Customer hanya melihat kargo miliknya sendiri
         if ($user->isCustomer()) {
@@ -53,6 +53,8 @@ class DashboardController extends Controller
             'total'           => (clone $metricsBase)->count(),
             'in_transit'      => (clone $metricsBase)->where('current_status', 'IN_TRANSIT')->count(),
             'delivered'       => (clone $metricsBase)->where('current_status', 'DELIVERED')->count(),
+            'cancelled'       => (clone $metricsBase)->where('current_status', 'CANCELLED')->count(),
+            'booked'          => (clone $metricsBase)->whereIn('current_status', ['CREATED', 'BOOKED', 'PICKED_UP'])->count(),
             'delayed'         => (clone $metricsBase)->where('delay_status', 'DELAYED')->count(),
             'open_exceptions' => $user->isCustomer()
                 ? ShipmentException::whereHas('shipment', fn($q) => $q->where('customer_id', $user->id))->where('status', '!=', 'RESOLVED')->count()
