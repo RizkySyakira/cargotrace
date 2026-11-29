@@ -35,7 +35,7 @@
         </div>
 
         <!-- FORM LOGIN -->
-        <form class="mt-6 space-y-4" action="{{ route('login.post') }}" method="POST">
+        <form class="mt-6 space-y-4" action="{{ route('login.post', [], false) }}" method="POST">
             @csrf
 
             @if ($errors->any())
