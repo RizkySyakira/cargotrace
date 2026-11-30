@@ -106,7 +106,7 @@
                 </div>
 
                 <!-- Filter & Search Controls -->
-                <form action="{{ route('carriers.index') }}" method="GET" class="flex flex-wrap items-center gap-2 text-xs">
+                <form action="{{ route('carriers.index', [], false) }}" method="GET" class="flex flex-wrap items-center gap-2 text-xs">
                     <input 
                         type="text" 
                         name="search" 
@@ -213,7 +213,7 @@
                                             </a>
 
                                             <!-- Tombol Toggle Status -->
-                                            <form action="{{ route('carriers.toggle', $carrier->id) }}" method="POST" class="inline">
+                                            <form action="{{ route('carriers.toggle', $carrier->id, false) }}" method="POST" class="inline">
                                                 @csrf
                                                 @method('PATCH')
                                                 <button type="submit" class="px-2.5 py-1 rounded-lg font-bold text-[11px] transition {{ $carrier->is_active ? 'bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200' }}">
@@ -223,7 +223,7 @@
 
                                             <!-- Tombol Hapus (Hanya Admin dan hanya jika 0 shipments) -->
                                             @if($user->isAdmin() && $carrier->shipments_count === 0)
-                                                <form action="{{ route('carriers.destroy', $carrier->id) }}" method="POST" onsubmit="return confirm('Hapus armada ini permanen?')" class="inline">
+                                                <form action="{{ route('carriers.destroy', $carrier->id, false) }}" method="POST" onsubmit="return confirm('Hapus armada ini permanen?')" class="inline">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold text-[11px] transition">

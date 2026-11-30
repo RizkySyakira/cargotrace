@@ -87,7 +87,7 @@
 
         <!-- FORM PENCARIAN & FILTER TABEL -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-            <form action="{{ route('locations.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+            <form action="{{ route('locations.index', [], false) }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
                 
                 <div class="sm:col-span-5 relative">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama pelabuhan, kode UN/LOCODE, kota, atau negara..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
@@ -207,7 +207,7 @@
                                         </a>
 
                                         <!-- Toggle Status -->
-                                        <form action="{{ route('locations.toggle', $loc->id) }}" method="POST" class="inline">
+                                        <form action="{{ route('locations.toggle', $loc->id, false) }}" method="POST" class="inline">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="p-1.5 text-slate-500 hover:text-amber-600 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="{{ $loc->is_active ? 'Nonaktifkan Pelabuhan' : 'Aktifkan Pelabuhan' }}">
@@ -217,7 +217,7 @@
 
                                         <!-- Hapus (Khusus Admin) -->
                                         @if($user->isAdmin())
-                                            <form action="{{ route('locations.destroy', $loc->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pelabuhan {{ $loc->name }}?');">
+                                            <form action="{{ route('locations.destroy', $loc->id, false) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pelabuhan {{ $loc->name }}?');">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="Hapus Pelabuhan">

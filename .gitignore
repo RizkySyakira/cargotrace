@@ -22,3 +22,10 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+*.docx
+*.pdf
+extracted_assets/
+*.py
+LAPORAN*
+cargotrace
+

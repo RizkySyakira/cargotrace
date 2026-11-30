@@ -225,7 +225,7 @@
             </div>
 
             <!-- Logout Button -->
-            <form action="{{ route('logout') }}" method="POST" class="inline flex-shrink-0">
+            <form action="{{ route('logout', [], false) }}" method="POST" class="inline flex-shrink-0">
                 @csrf
                 <button type="submit" title="Keluar / Logout" class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition" onclick="return confirm('Apakah Anda yakin ingin keluar?')">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

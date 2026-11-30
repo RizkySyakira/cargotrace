@@ -20,7 +20,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (app()->environment('production') || str_contains(request()->getHost(), 'railway.app') || request()->header('X-Forwarded-Proto') === 'https') {
+        $host = request()->getHost();
+        $isLocal = in_array($host, ['127.0.0.1', 'localhost']) || str_ends_with($host, '.test') || str_ends_with($host, '.local');
+
+        if (!$isLocal || app()->environment('production') || str_contains($host, 'railway.app') || request()->header('X-Forwarded-Proto') === 'https' || isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
             URL::forceScheme('https');
         }
     }

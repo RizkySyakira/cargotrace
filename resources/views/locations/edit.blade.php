@@ -38,7 +38,7 @@
         </div>
 
         <!-- Form Body -->
-        <form action="{{ route('locations.update', $location->id) }}" method="POST" class="p-6 sm:p-8 space-y-6">
+        <form action="{{ route('locations.update', $location->id, false) }}" method="POST" class="p-6 sm:p-8 space-y-6">
             @csrf
             @method('PUT')
 

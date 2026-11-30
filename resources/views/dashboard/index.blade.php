@@ -44,7 +44,7 @@
 
                 <div class="flex flex-wrap items-center gap-3">
                     <!-- Search Box di Top Bar -->
-                    <form action="{{ route('dashboard') }}" method="GET" class="relative">
+                    <form action="{{ route('dashboard', [], false) }}" method="GET" class="relative">
                         <input 
                             type="text" 
                             name="search" 
@@ -294,7 +294,7 @@
 
                 <div class="flex flex-wrap items-center gap-2">
                     <!-- Filter Controls Mini -->
-                    <form action="{{ route('dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2 text-xs">
+                    <form action="{{ route('dashboard', [], false) }}" method="GET" class="flex flex-wrap items-center gap-2 text-xs">
                         <select name="status" onchange="this.form.submit()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium">
                             <option value="">Semua Status</option>
                             <option value="CREATED" {{ request('status') === 'CREATED' ? 'selected' : '' }}>Created</option>

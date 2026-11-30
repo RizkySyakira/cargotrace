@@ -34,7 +34,7 @@
         </div>
 
         <!-- Form Body -->
-        <form action="{{ route('carriers.store') }}" method="POST" class="p-6 sm:p-8 space-y-6">
+        <form action="{{ route('carriers.store', [], false) }}" method="POST" class="p-6 sm:p-8 space-y-6">
             @csrf
 
             <!-- NOTIFIKASI ERROR VALIDASI -->

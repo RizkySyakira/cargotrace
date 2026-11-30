@@ -37,7 +37,7 @@
         </div>
 
         <!-- Form Body -->
-        <form action="{{ route('carriers.update', $carrier->id) }}" method="POST" class="p-6 sm:p-8 space-y-6">
+        <form action="{{ route('carriers.update', $carrier->id, false) }}" method="POST" class="p-6 sm:p-8 space-y-6">
             @csrf
             @method('PUT')
 

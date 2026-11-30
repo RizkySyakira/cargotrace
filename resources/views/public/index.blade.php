@@ -39,7 +39,7 @@
 
         <!-- FORM PENCARIAN NOMOR RESI DENGAN GLOWING BORDER -->
         <div class="backdrop-blur-xl bg-slate-950/85 p-3 sm:p-4 rounded-3xl border border-sky-500/40 shadow-[0_20px_50px_rgba(0,0,0,0.5)] max-w-2xl mx-auto ring-1 ring-white/10">
-            <form action="{{ route('tracking.search') }}" method="POST" class="flex flex-col sm:flex-row gap-2.5">
+            <form action="{{ route('tracking.search', [], false) }}" method="POST" class="flex flex-col sm:flex-row gap-2.5">
                 @csrf
                 <div class="relative flex-grow">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-sky-400">

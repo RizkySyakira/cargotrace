@@ -112,7 +112,7 @@
                             </div>
                         </div>
 
-                        <form action="{{ route('logout') }}" method="POST" class="inline">
+                        <form action="{{ route('logout', [], false) }}" method="POST" class="inline">
                             @csrf
                             <button type="submit" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition flex items-center space-x-1 cursor-pointer">
                                 <span>Keluar</span>

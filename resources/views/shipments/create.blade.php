@@ -33,7 +33,7 @@
         </div>
 
         <!-- FORM INPUT -->
-        <form action="{{ route('shipments.store') }}" method="POST" class="p-6 sm:p-8 space-y-8">
+        <form action="{{ route('shipments.store', [], false) }}" method="POST" class="p-6 sm:p-8 space-y-8">
             @csrf
 
             @if ($errors->any())

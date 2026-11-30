@@ -110,7 +110,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <!-- Update Status State Machine -->
                         @if(!empty($allowedNextStatuses))
-                            <form action="{{ route('shipments.status', $shipment->tracking_number) }}" method="POST" class="flex items-center space-x-2">
+                            <form action="{{ route('shipments.status', $shipment->tracking_number, false) }}" method="POST" class="flex items-center space-x-2">
                                 @csrf
                                 <select name="status" required class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                                     <option value="">-- Majukan Status Kargo --</option>
@@ -146,7 +146,7 @@
                         </button>
                     </div>
 
-                    <form action="{{ route('shipments.exceptions.store', $shipment->tracking_number) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <form action="{{ route('shipments.exceptions.store', $shipment->tracking_number, false) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                         @csrf
                         <div>
                             <label class="block text-slate-400 mb-1 font-semibold">Jenis Kendala (Slide 08):</label>
@@ -310,7 +310,7 @@
                             </p>
                             @auth
                                 @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
-                                    <form action="{{ route('shipments.exceptions.resolve', $exc->id) }}" method="POST" class="inline">
+                                    <form action="{{ route('shipments.exceptions.resolve', $exc->id, false) }}" method="POST" class="inline">
                                         @csrf
                                         <input type="hidden" name="resolution_notes" value="Kendala telah diatasi oleh petugas terminal. Kapal melanjutkan pelayaran normal.">
                                         <button type="submit" onclick="return confirm('Tandai kendala ini sudah selesai ditangani (RESOLVED)?')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] rounded-lg shadow-sm transition flex items-center space-x-1 cursor-pointer">
